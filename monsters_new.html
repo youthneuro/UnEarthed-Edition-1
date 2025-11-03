@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monster Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --background: #2C3E50;
+            --white: #FFFFFF;
+            --purple: #9B59B6;
+            --orange: #E67E22;
+            --green: #2ECC71;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Bubblegum Sans', cursive;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--background), var(--purple));
+            color: var(--background);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        .game-title {
+            font-size: 3rem;
+            color: var(--background);
+            text-shadow: 3px 3px 0 var(--accent);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .game-subtitle {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: var(--secondary);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 0 var(--background);
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 var(--background);
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--background);
+        }
+
+        .btn.delete {
+            background-color: var(--primary);
+        }
+
+        .builder-container {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .canvas-container {
+            flex: 1;
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        #monsterCanvas {
+            width: 100%;
+            height: 500px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 3px dashed var(--secondary);
+            cursor: pointer;
+        }
+
+        .tools-container {
+            width: 300px;
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .tools-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--secondary);
+            color: var(--white);
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .shape-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .shape-btn {
+            background-color: var(--white);
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            padding: 15px;
+            color: var(--background);
+            font-size: 1em;
+            cursor: grab;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+        }
+
+        .shape-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .shape-btn:active {
+            cursor: grabbing;
+            transform: translateY(0);
+        }
+
+        .shape-btn i {
+            font-size: 1.5em;
+            color: var(--secondary);
+        }
+
+        .shape-btn img {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .dragging {
+            opacity: 0.5;
+        }
+
+        .color-picker {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .preset-colors {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            justify-items: center;
+        }
+
+        .color-btn {
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .big-color-btn {
+            width: 60px;
+            height: 60px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .custom-color {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 2px dashed var(--secondary);
+        }
+
+        .custom-color label {
+            color: var(--background);
+            font-size: 1em;
+            text-align: center;
+        }
+
+        #shapeColor {
+            width: 100px;
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .navigation {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        /* Trait screen styles */
+        .trait-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .trait-preview {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .trait-options {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .trait-category {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .trait-category h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .trait-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .trait-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .trait-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .trait-item.selected {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .trait-fact {
+            margin-top: 0;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: var(--accent);
+            border-radius: 8px;
+            font-size: 0.9em;
+            display: none;
+            order: -1;
+        }
+
+        .trait-fact.show {
+            display: block;
+        }
+
+        /* Size controls */
+        .size-control {
+            margin: 15px 0;
+            padding: 10px;
+            border-top: 2px dashed var(--secondary);
+            border-bottom: 2px dashed var(--secondary);
+        }
+
+        .size-control label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--background);
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .size-slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .size-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--secondary);
+            cursor: pointer;
+        }
+
+        .size-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--secondary);
+            cursor: pointer;
+            border: none;
+        }
+
+        .size-value {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 0.9em;
+            color: var(--background);
+        }
+
+        .selection-info {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .selection-info p {
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .canvas-controls {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Gallery Screen */
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .monster-card {
+            display: flex;
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .monster-image-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .monster-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .monster-details {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .monster-details h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .trait-detail {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .trait-detail strong {
+            color: var(--secondary);
+        }
+
+        .status-message {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .status-success {
+            background-color: var(--green);
+            color: white;
+            display: block;
+        }
+
+        .status-error {
+            background-color: var(--primary);
+            color: white;
+            display: block;
+        }
+
+        .empty-gallery {
+            text-align: center;
+            padding: 40px;
+            color: var(--background);
+            font-size: 1.2rem;
+        }
+
+        .gallery-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Loading indicator */
+        .loading-indicator {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--secondary);
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .builder-container {
+                flex-direction: column;
+            }
+
+            .tools-container {
+                width: 100%;
+                max-height: none;
+            }
+
+            .trait-options {
+                grid-template-columns: 1fr;
+            }
+
+            .monster-card {
+                flex-direction: column;
+            }
+
+            .shape-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .preset-colors {
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            .big-color-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .game-title {
+                font-size: 2.5rem;
+            }
+
+            .game-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+
+            .canvas-controls {
+                position: static;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .shape-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .preset-colors {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .tools-tabs {
+                flex-direction: column;
+            }
+
+            .navigation {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Home Screen -->
+    <div id="home-screen" class="screen active">
+        <h1 class="game-title">Monster Builder</h1>
+        <h2 class="game-subtitle">UnEarthed Edition 1</h2>
+        <p>Create your own awesome monster using shapes and colors!</p>
+        <button class="btn play-button" id="play-btn">
+            <i class="fas fa-play"></i> Start Building!
+        </button>
+        <button class="btn" id="view-gallery-btn">View Gallery</button>
+    </div>
+
+    <!-- Builder Screen -->
+    <div id="builder-screen" class="screen">
+        <h2>Build Your Monster</h2>
+        <div class="builder-container">
+            <div class="canvas-container">
+                <div class="canvas-controls">
+                    <button class="btn delete" id="delete-shape">
+                        <i class="fas fa-trash"></i> Delete Selected
+                    </button>
+                </div>
+                <canvas id="monsterCanvas" width="800" height="500"></canvas>
+            </div>
+            
+            <div class="tools-container">
+                <div class="tools-tabs">
+                    <button class="tab-btn active" data-tab="shapes">Basic Shapes</button>
+                    <button class="tab-btn" data-tab="face">Face Parts</button>
+                </div>
+
+                <div class="shapes-section tab-content active" data-tab="shapes">
+                    <div class="shape-buttons">
+                        <div class="shape-btn" draggable="true" data-shape="circle">
+                            <i class="fas fa-circle"></i> Circle
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="square">
+                            <i class="fas fa-square"></i> Square
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="triangle">
+                            <i class="fas fa-play fa-rotate-270"></i> Triangle
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="star">
+                            <i class="fas fa-star"></i> Star
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="line">
+                            <i class="fas fa-minus"></i> Line
+                        </div>
+                    </div>
+                </div>
+
+                <div class="face-section tab-content" data-tab="face">
+                    <div class="shape-buttons">
+                        <div class="shape-btn" draggable="true" data-shape="eye1">
+                            <img src="eye 1.png" alt="Eye 1"> Eye 1
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="eye2">
+                            <img src="eye 2.png" alt="Eye 2"> Eye 2
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="eyebrow1">
+                            <img src="eyebrow 1.png" alt="Eyebrow 1"> Eyebrow 1
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="eyebrow2">
+                            <img src="eyebrow 2.png" alt="Eyebrow 2"> Eyebrow 2
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="eyebrow3">
+                            <img src="eyebrow 3.png" alt="Eyebrow 3"> Eyebrow 3
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="mouth1">
+                            <img src="mouth 1.png" alt="Mouth 1"> Mouth 1
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="mouth2">
+                            <img src="mouth 2.png" alt="Mouth 2"> Mouth 2
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="nose1">
+                            <img src="nose 1.png" alt="Nose 1"> Nose 1
+                        </div>
+                        <div class="shape-btn" draggable="true" data-shape="nose2">
+                            <img src="nose 2.png" alt="Nose 2"> Nose 2
+                        </div>
+                    </div>
+                </div>
+
+                <div class="size-control">
+                    <label for="shapeSize">Adjust Selected Shape Size:</label>
+                    <input type="range" id="shapeSize" class="size-slider" min="10" max="200" value="60">
+                    <div class="size-value" id="sizeValue">Medium (60px)</div>
+                </div>
+
+                <div class="colors-section">
+                    <h3>Pick a Color</h3>
+                    <div class="color-picker">
+                        <div class="preset-colors">
+                            <button class="color-btn big-color-btn" style="background-color: #FF6B6B"></button>
+                            <button class="color-btn big-color-btn" style="background-color: #4ECDC4"></button>
+                            <button class="color-btn big-color-btn" style="background-color: #FFE66D"></button>
+                            <button class="color-btn big-color-btn" style="background-color: #9B59B6"></button>
+                            <button class="color-btn big-color-btn" style="background-color: #2ECC71"></button>
+                            <button class="color-btn big-color-btn" style="background-color: #E67E22"></button>
+                        </div>
+                        <div class="custom-color">
+                            <label for="shapeColor">Or pick your own color:</label>
+                            <input type="color" id="shapeColor" value="#FF6B6B">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="selection-info" id="selectionInfo">
+                    <p>No shape selected</p>
+                    <p>Click on a shape to select it</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="btn" id="back-to-home">Back</button>
+            <button class="btn" id="done-building">Done Building</button>
+        </div>
+    </div>
+
+    <!-- Trait Screen -->
+    <div id="trait-screen" class="screen">
+        <h2>Give Your Monster Some Traits!</h2>
+        <div class="status-message" id="trait-status"></div>
+        <div class="trait-container">
+            <div class="trait-preview">
+                <h3>Your Monster</h3>
+                <div id="monsterPreview"></div>
+            </div>
+            <div class="trait-options">
+                <div class="trait-category">
+                    <h3>Head/Face</h3>
+                    <div class="trait-fact" id="head-face-fact"></div>
+                    <div class="trait-list" id="head-face-traits">
+                        <!-- Head/Face traits will be populated here -->
+                    </div>
+                </div>
+                <div class="trait-category">
+                    <h3>Skin</h3>
+                    <div class="trait-fact" id="skin-fact"></div>
+                    <div class="trait-list" id="skin-traits">
+                        <!-- Skin traits will be populated here -->
+                    </div>
+                </div>
+                <div class="trait-category">
+                    <h3>Legs</h3>
+                    <div class="trait-fact" id="legs-fact"></div>
+                    <div class="trait-list" id="legs-traits">
+                        <!-- Legs traits will be populated here -->
+                    </div>
+                </div>
+                <div class="trait-category">
+                    <h3>Special Power</h3>
+                    <div class="trait-fact" id="power-fact"></div>
+                    <div class="trait-list" id="power-traits">
+                        <!-- Power traits will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="navigation">
+            <button class="btn" id="back-to-builder">Back to Builder</button>
+            <button class="btn" id="save-creature">Save Monster</button>
+        </div>
+    </div>
+
+    <!-- Gallery Screen -->
+    <div id="gallery-screen" class="screen">
+        <h2>Your Monster Gallery</h2>
+        <div class="status-message" id="gallery-status"></div>
+        <div class="gallery-container" id="gallery-container">
+            <!-- Monster cards will be populated here -->
+        </div>
+        <div class="gallery-controls">
+            <button class="btn" id="back-to-home-from-gallery">Back to Home</button>
+            <button class="btn" id="new-monster-from-gallery">Create New Monster</button>
+        </div>
+    </div>
+
+    <script>
+        const traitDatabase = {
+            "head-face": [
+                { name: "Medusa", trait: "Snakes for hair, turns people to stone", fact: "One glance can turn anyone into a statue." },
+                { name: "Cerberus", trait: "Three-headed guard dog", fact: "Inspired Hagrid's dog 'Fluffy' in Harry Potter." },
+                { name: "Scylla", trait: "Six heads, each with sharp teeth", fact: "Attacked sailors from all directions in Greek myths." },
+                { name: "Hydra", trait: "Many-headed serpent", fact: "Regrows new heads when one is cut off." },
+                { name: "Anglerfish", trait: "Has a glowing lure that attracts prey", fact: "The light comes from special bacteria." },
+                { name: "Gulper Eel", trait: "Enormous mouth that can expand wide", fact: "Can swallow prey larger than itself." },
+                { name: "Goblin Shark", trait: "Long snout and projecting jaws", fact: "Mouth can shoot forward like a slingshot." },
+                { name: "Frilled Shark", trait: "300 hooked, trident-shaped teeth", fact: "A living fossil that hasn't changed for millions of years." },
+                { name: "Komodo Dragon", trait: "Powerful jaws and venomous bite", fact: "Its saliva contains over 50 kinds of bacteria." },
+                { name: "Smilodon", trait: "Long curved fangs", fact: "Hunted in packs and ambushed prey." },
+                { name: "Venus Flytrap", trait: "Closes its 'mouth' when touched", fact: "Eats insects instead of photosynthesizing." },
+                { name: "Stinking Corpse Lily", trait: "Giant flower that smells like rotting meat", fact: "Attracts flies for pollination." },
+                { name: "Hydnora africana", trait: "Underground flower that traps insects", fact: "Smells like dung to lure its prey." }
+            ],
+            "skin": [
+                { name: "Yeti", trait: "Thick white fur and massive build", fact: "Said to live in the freezing Himalayas." },
+                { name: "Mummy", trait: "Wrapped in linen for preservation", fact: "Real mummies were made to protect the body for the afterlife." },
+                { name: "Comb Jelly", trait: "Bioluminescent, glows with rainbow colors", fact: "Produces light using photoproteins." },
+                { name: "Black Hole", trait: "Absorbs everything around it, even light", fact: "Nothing can escape its gravity." },
+                { name: "Loch Ness Monster", trait: "Long-necked aquatic creature", fact: "First sightings date back nearly 2,000 years." },
+                { name: "Woolly Mammoth", trait: "Long brown hair and fat hump", fact: "Stayed warm in icy environments." },
+                { name: "Mimosa Pudica", trait: "Folds its leaves when touched", fact: "Moves even without a nervous system." },
+                { name: "Jumping Cholla", trait: "Covered in sticky barbed spines", fact: "The spines 'jump' to attach to passing animals." },
+                { name: "Dragon Blood Tree", trait: "Has red sap that looks like blood", fact: "The sap was once used as ancient medicine." }
+            ],
+            "legs": [
+                { name: "Minotaur", trait: "Half man, half bull with strong legs", fact: "Lived in a labyrinth built by Daedalus." },
+                { name: "Giant Beaver", trait: "Huge, bear-sized rodent", fact: "Built massive dams during the Ice Age." },
+                { name: "Smilodon", trait: "Sturdy limbs built for ambush", fact: "May have worked in packs like lions." },
+                { name: "Woolly Mammoth", trait: "Heavy legs for traveling over ice", fact: "Could walk long distances in snow." },
+                { name: "Komodo Dragon", trait: "Crawls and sprints with strong claws", fact: "Can run up to 12 mph and climb trees when young." },
+                { name: "Yeti", trait: "Climbs steep, snowy slopes", fact: "Said to leave massive footprints on mountain trails." }
+            ],
+            "power": [
+                { name: "Chimera", trait: "Breathes fire", fact: "Symbol of disaster in Greek mythology." },
+                { name: "Sirens", trait: "Hypnotic singing", fact: "Lured sailors to crash their ships." },
+                { name: "Hydra", trait: "Regeneration ability", fact: "Used by Heracles to prove his strength." },
+                { name: "Vampire Squid", trait: "Glows red in dark waters", fact: "Lives where oxygen is almost zero." },
+                { name: "Vampire Bat", trait: "Drinks blood using sharp teeth", fact: "Its saliva has an anticoagulant called 'Draculin'." },
+                { name: "Vampire Star", trait: "Steals gas and energy from other stars", fact: "Literally a 'vampire' in space." },
+                { name: "Zombie Star", trait: "Revives after exploding", fact: "'Rises from the dead' like a cosmic zombie." },
+                { name: "Deep Sea Anglerfish", trait: "Uses light to attract prey", fact: "The glowing lure acts like natural bait." },
+                { name: "Yeti", trait: "Extreme cold resistance", fact: "Can survive in sub-zero climates without shelter." },
+                { name: "Cerberus", trait: "Guards the Underworld", fact: "Prevents souls from escaping." },
+                { name: "Scylla", trait: "Attacks from multiple heads", fact: "Can strike several targets at once." }
+            ]
+        };
+
+        class MonsterBuilder {
+            constructor() {
+                this.canvas = document.getElementById('monsterCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.shapes = [];
+                this.currentColor = '#FF6B6B';
+                this.currentShape = null;
+                this.shapeSize = 60;
+                this.draggingShape = null;
+                this.dragStartPos = { x: 0, y: 0 };
+                this.images = {};
+                this.selectedShape = null;
+                this.selectedTraits = {
+                    "head-face": null,
+                    "skin": null,
+                    "legs": null,
+                    "power": null
+                };
+                
+                this.setupEventListeners();
+                this.loadImages();
+            }
+
+            async loadImages() {
+                const imageNames = [
+                    'eye1', 'eye2', 
+                    'eyebrow1', 'eyebrow2', 'eyebrow3', 
+                    'mouth1', 'mouth2', 
+                    'nose1', 'nose2'
+                ];
+                
+                for (const name of imageNames) {
+                    const img = new Image();
+                    const filename = name.replace(/(\d+)$/, ' $1').trim() + '.png';
+                    img.src = filename;
+                    
+                    await new Promise((resolve, reject) => {
+                        img.onload = () => {
+                            this.images[name] = img;
+                            resolve();
+                        };
+                        img.onerror = () => {
+                            const placeholder = new Image();
+                            placeholder.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjRjBGMEYwIi8+CjxwYXRoIGQ9Ik0xMCAxMEgzMFYzMEgxMFYxMFoiIGZpbGw9IiNEOEQ4RDgiLz4KPHN2Zz4K';
+                            this.images[name] = placeholder;
+                            resolve();
+                        };
+                    });
+                }
+            }
+
+            setupEventListeners() {
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                        btn.classList.add('active');
+                        document.querySelector(`.tab-content[data-tab="${btn.dataset.tab}"]`).classList.add('active');
+                    });
+                });
+
+                document.querySelectorAll('.shape-btn').forEach(btn => {
+                    btn.addEventListener('dragstart', (e) => {
+                        this.currentShape = btn.dataset.shape;
+                        btn.classList.add('dragging');
+                        this.dragStartPos = { x: e.offsetX, y: e.offsetY };
+                        e.dataTransfer.setData('text/plain', '');
+                    });
+
+                    btn.addEventListener('dragend', () => {
+                        btn.classList.remove('dragging');
+                    });
+                });
+
+                this.canvas.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.canvas.style.borderStyle = 'solid';
+                });
+
+                this.canvas.addEventListener('dragleave', () => {
+                    this.canvas.style.borderStyle = 'dashed';
+                });
+
+                this.canvas.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.canvas.style.borderStyle = 'dashed';
+                    const rect = this.canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    this.addShape(x, y);
+                });
+
+                this.canvas.addEventListener('mousedown', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    let shapeClicked = false;
+                    for (let i = this.shapes.length - 1; i >= 0; i--) {
+                        if (this.isPointInShape(x, y, this.shapes[i])) {
+                            this.selectedShape = this.shapes[i];
+                            this.draggingShape = this.shapes[i];
+                            this.dragStartPos = { x: x - this.shapes[i].x, y: y - this.shapes[i].y };
+                            this.updateSelectionInfo();
+                            shapeClicked = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!shapeClicked) {
+                        this.selectedShape = null;
+                        this.updateSelectionInfo();
+                    }
+                    
+                    this.redraw();
+                });
+
+                this.canvas.addEventListener('mousemove', (e) => {
+                    if (this.draggingShape) {
+                        const rect = this.canvas.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        
+                        this.draggingShape.x = x - this.dragStartPos.x;
+                        this.draggingShape.y = y - this.dragStartPos.y;
+                        this.redraw();
+                    }
+                });
+
+                this.canvas.addEventListener('mouseup', () => {
+                    this.draggingShape = null;
+                });
+
+                document.getElementById('shapeColor').addEventListener('input', (e) => {
+                    this.currentColor = e.target.value;
+                    if (this.selectedShape) {
+                        this.selectedShape.color = this.currentColor;
+                        this.redraw();
+                    }
+                });
+
+                document.querySelectorAll('.color-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.currentColor = this.rgbToHex(getComputedStyle(btn).backgroundColor);
+                        document.getElementById('shapeColor').value = this.currentColor;
+                        if (this.selectedShape) {
+                            this.selectedShape.color = this.currentColor;
+                            this.redraw();
+                        }
+                    });
+                });
+
+                const sizeSlider = document.getElementById('shapeSize');
+                const sizeValue = document.getElementById('sizeValue');
+                
+                sizeSlider.addEventListener('input', (e) => {
+                    this.shapeSize = parseInt(e.target.value);
+                    
+                    let sizeText = '';
+                    if (this.shapeSize < 45) sizeText = 'Small';
+                    else if (this.shapeSize < 75) sizeText = 'Medium';
+                    else if (this.shapeSize < 120) sizeText = 'Large';
+                    else sizeText = 'Extra Large';
+                    
+                    sizeValue.textContent = `${sizeText} (${this.shapeSize}px)`;
+                    
+                    if (this.selectedShape) {
+                        this.selectedShape.size = this.shapeSize;
+                        this.redraw();
+                    }
+                });
+
+                document.getElementById('delete-shape').addEventListener('click', () => {
+                    if (this.selectedShape) {
+                        const index = this.shapes.indexOf(this.selectedShape);
+                        if (index !== -1) {
+                            this.shapes.splice(index, 1);
+                            this.selectedShape = null;
+                            this.updateSelectionInfo();
+                            this.redraw();
+                        }
+                    }
+                });
+            }
+
+            updateSelectionInfo() {
+                const selectionInfo = document.getElementById('selectionInfo');
+                if (this.selectedShape) {
+                    selectionInfo.innerHTML = `
+                        <p><strong>Selected:</strong> ${this.selectedShape.type}</p>
+                        <p>Drag to move or use controls to modify</p>
+                    `;
+                } else {
+                    selectionInfo.innerHTML = `
+                        <p>No shape selected</p>
+                        <p>Click on a shape to select it</p>
+                    `;
+                }
+            }
+
+            isPointInShape(x, y, shape) {
+                if (['circle', 'square', 'triangle', 'star', 'line'].includes(shape.type)) {
+                    const dx = x - shape.x;
+                    const dy = y - shape.y;
+                    return Math.sqrt(dx * dx + dy * dy) < shape.size / 2;
+                }
+                
+                if (this.images[shape.type]) {
+                    const img = this.images[shape.type];
+                    const width = shape.size;
+                    const height = (img.height / img.width) * width;
+                    
+                    return (x >= shape.x - width/2 && x <= shape.x + width/2 &&
+                            y >= shape.y - height/2 && y <= shape.y + height/2);
+                }
+                
+                return false;
+            }
+
+            addShape(x, y) {
+                if (!this.currentShape) return;
+                
+                const newShape = {
+                    type: this.currentShape,
+                    x: x,
+                    y: y,
+                    color: this.currentColor,
+                    size: this.shapeSize
+                };
+                
+                this.shapes.push(newShape);
+                this.selectedShape = newShape;
+                this.updateSelectionInfo();
+                this.redraw();
+            }
+
+            redraw(isPreview = false) {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.shapes.forEach(shape => this.drawShape(shape));
+                
+                if (!isPreview && this.selectedShape) {
+                    this.drawSelectionOutline(this.selectedShape);
+                }
+            }
+
+            drawShape(shape) {
+                if (this.images[shape.type]) {
+                    const img = this.images[shape.type];
+                    const width = shape.size;
+                    const height = (img.height / img.width) * width;
+                    this.ctx.drawImage(img, shape.x - width/2, shape.y - height/2, width, height);
+                } else {
+                    this.ctx.fillStyle = shape.color;
+                    this.ctx.beginPath();
+
+                    switch (shape.type) {
+                        case 'circle':
+                            this.ctx.arc(shape.x, shape.y, shape.size / 2, 0, Math.PI * 2);
+                            break;
+                        case 'square':
+                            this.ctx.rect(shape.x - shape.size / 2, shape.y - shape.size / 2, shape.size, shape.size);
+                            break;
+                        case 'triangle':
+                            this.ctx.moveTo(shape.x, shape.y - shape.size / 2);
+                            this.ctx.lineTo(shape.x + shape.size / 2, shape.y + shape.size / 2);
+                            this.ctx.lineTo(shape.x - shape.size / 2, shape.y + shape.size / 2);
+                            break;
+                        case 'star':
+                            this.drawStar(shape.x, shape.y, 5, shape.size / 2, shape.size / 4);
+                            break;
+                        case 'line':
+                            this.ctx.moveTo(shape.x - shape.size / 2, shape.y);
+                            this.ctx.lineTo(shape.x + shape.size / 2, shape.y);
+                            this.ctx.lineWidth = 5;
+                            this.ctx.strokeStyle = shape.color;
+                            this.ctx.stroke();
+                            this.ctx.lineWidth = 1;
+                            break;
+                    }
+
+                    if (shape.type !== 'line') {
+                        this.ctx.closePath();
+                        this.ctx.fill();
+                    }
+                }
+            }
+
+            drawSelectionOutline(shape) {
+                this.ctx.strokeStyle = '#3498db';
+                this.ctx.lineWidth = 3;
+                this.ctx.setLineDash([5, 5]);
+                
+                if (this.images[shape.type]) {
+                    const img = this.images[shape.type];
+                    const width = shape.size;
+                    const height = (img.height / img.width) * width;
+                    this.ctx.strokeRect(shape.x - width/2 - 5, shape.y - height/2 - 5, width + 10, height + 10);
+                } else {
+                    const outlineSize = shape.size + 10;
+                    
+                    switch (shape.type) {
+                        case 'circle':
+                            this.ctx.beginPath();
+                            this.ctx.arc(shape.x, shape.y, outlineSize / 2, 0, Math.PI * 2);
+                            this.ctx.stroke();
+                            break;
+                        case 'square':
+                            this.ctx.strokeRect(shape.x - outlineSize / 2, shape.y - outlineSize / 2, outlineSize, outlineSize);
+                            break;
+                        case 'triangle':
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(shape.x, shape.y - outlineSize / 2);
+                            this.ctx.lineTo(shape.x + outlineSize / 2, shape.y + outlineSize / 2);
+                            this.ctx.lineTo(shape.x - outlineSize / 2, shape.y + outlineSize / 2);
+                            this.ctx.closePath();
+                            this.ctx.stroke();
+                            break;
+                        case 'star':
+                            this.drawStar(shape.x, shape.y, 5, outlineSize / 2, outlineSize / 4, true);
+                            break;
+                        case 'line':
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(shape.x - outlineSize / 2, shape.y);
+                            this.ctx.lineTo(shape.x + outlineSize / 2, shape.y);
+                            this.ctx.stroke();
+                            break;
+                    }
+                }
+                
+                this.ctx.setLineDash([]);
+            }
+
+            drawStar(cx, cy, spikes, outerRadius, innerRadius, strokeOnly = false) {
+                let rot = Math.PI / 2 * 3;
+                let x = cx;
+                let y = cy;
+                let step = Math.PI / spikes;
+
+                this.ctx.beginPath();
+                this.ctx.moveTo(cx, cy - outerRadius);
+
+                for (let i = 0; i < spikes; i++) {
+                    x = cx + Math.cos(rot) * outerRadius;
+                    y = cy + Math.sin(rot) * outerRadius;
+                    this.ctx.lineTo(x, y);
+                    rot += step;
+
+                    x = cx + Math.cos(rot) * innerRadius;
+                    y = cy + Math.sin(rot) * innerRadius;
+                    this.ctx.lineTo(x, y);
+                    rot += step;
+                }
+
+                this.ctx.lineTo(cx, cy - outerRadius);
+                this.ctx.closePath();
+                
+                if (strokeOnly) {
+                    this.ctx.stroke();
+                } else {
+                    this.ctx.fill();
+                }
+            }
+
+            rgbToHex(rgb) {
+                if (rgb.startsWith('#')) return rgb;
+                
+                const values = rgb.match(/\d+/g);
+                if (!values) return '#FF6B6B';
+                
+                return '#' + values.map(x => {
+                    const hex = parseInt(x).toString(16);
+                    return hex.length === 1 ? '0' + hex : hex;
+                }).join('');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const homeScreen = document.getElementById('home-screen');
+            const builderScreen = document.getElementById('builder-screen');
+            const traitScreen = document.getElementById('trait-screen');
+            const galleryScreen = document.getElementById('gallery-screen');
+            const playBtn = document.getElementById('play-btn');
+            const viewGalleryBtn = document.getElementById('view-gallery-btn');
+            const backToHomeBtn = document.getElementById('back-to-home');
+            const doneBtn = document.getElementById('done-building');
+            const backToBuilderBtn = document.getElementById('back-to-builder');
+            const saveCreatureBtn = document.getElementById('save-creature');
+            const backToHomeFromGalleryBtn = document.getElementById('back-to-home-from-gallery');
+            const newMonsterFromGalleryBtn = document.getElementById('new-monster-from-gallery');
+            const loadingIndicator = document.getElementById('loading-indicator');
+
+            const monsterBuilder = new MonsterBuilder();
+            let savedMonsters = JSON.parse(localStorage.getItem('savedMonsters')) || [];
+
+            function populateTraitOptions() {
+                const headFaceList = document.getElementById('head-face-traits');
+                headFaceList.innerHTML = '';
+                traitDatabase['head-face'].forEach(trait => {
+                    const item = document.createElement('div');
+                    item.className = 'trait-item';
+                    item.dataset.category = 'head-face';
+                    item.dataset.name = trait.name;
+                    item.innerHTML = `<strong>${trait.name}</strong><br><small>${trait.trait}</small>`;
+                    headFaceList.appendChild(item);
+                });
+
+                const skinList = document.getElementById('skin-traits');
+                skinList.innerHTML = '';
+                traitDatabase['skin'].forEach(trait => {
+                    const item = document.createElement('div');
+                    item.className = 'trait-item';
+                    item.dataset.category = 'skin';
+                    item.dataset.name = trait.name;
+                    item.innerHTML = `<strong>${trait.name}</strong><br><small>${trait.trait}</small>`;
+                    skinList.appendChild(item);
+                });
+
+                const legsList = document.getElementById('legs-traits');
+                legsList.innerHTML = '';
+                traitDatabase['legs'].forEach(trait => {
+                    const item = document.createElement('div');
+                    item.className = 'trait-item';
+                    item.dataset.category = 'legs';
+                    item.dataset.name = trait.name;
+                    item.innerHTML = `<strong>${trait.name}</strong><br><small>${trait.trait}</small>`;
+                    legsList.appendChild(item);
+                });
+
+                const powerList = document.getElementById('power-traits');
+                powerList.innerHTML = '';
+                traitDatabase['power'].forEach(trait => {
+                    const item = document.createElement('div');
+                    item.className = 'trait-item';
+                    item.dataset.category = 'power';
+                    item.dataset.name = trait.name;
+                    item.innerHTML = `<strong>${trait.name}</strong><br><small>${trait.trait}</small>`;
+                    powerList.appendChild(item);
+                });
+
+                document.querySelectorAll('.trait-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const category = item.dataset.category;
+                        const name = item.dataset.name;
+                        
+                        item.parentElement.querySelectorAll('.trait-item').forEach(i => {
+                            i.classList.remove('selected');
+                        });
+                        
+                        item.classList.add('selected');
+                        monsterBuilder.selectedTraits[category] = name;
+                        
+                        const factElement = document.getElementById(`${category}-fact`);
+                        const traitData = traitDatabase[category].find(t => t.name === name);
+                        if (traitData) {
+                            factElement.textContent = `Fun Fact: ${traitData.fact}`;
+                            factElement.classList.add('show');
+                        }
+                    });
+                });
+            }
+
+            function showStatus(message, type, elementId) {
+                const statusElement = document.getElementById(elementId);
+                statusElement.textContent = message;
+                statusElement.className = `status-message status-${type}`;
+                
+                setTimeout(() => {
+                    statusElement.className = 'status-message';
+                }, 3000);
+            }
+
+            function populateGallery() {
+                const galleryContainer = document.getElementById('gallery-container');
+                galleryContainer.innerHTML = '';
+                
+                if (savedMonsters.length === 0) {
+                    galleryContainer.innerHTML = '<div class="empty-gallery">No monsters saved yet. Create your first monster!</div>';
+                    return;
+                }
+                
+                // Sort monsters by date (most recent first)
+                const sortedMonsters = [...savedMonsters].sort((a, b) => {
+                    return new Date(b.date) - new Date(a.date);
+                });
+                
+                sortedMonsters.forEach((monster, index) => {
+                    const monsterCard = document.createElement('div');
+                    monsterCard.className = 'monster-card';
+                    
+                    monsterCard.innerHTML = `
+                        <div class="monster-image-container">
+                            <img src="${monster.image}" alt="Monster" class="monster-image">
+                        </div>
+                        <div class="monster-details">
+                            <h3>Monster #${savedMonsters.length - index}</h3>
+                            <div class="trait-detail">
+                                <strong>Head/Face:</strong> ${monster.traits["head-face"]}
+                            </div>
+                            <div class="trait-detail">
+                                <strong>Skin:</strong> ${monster.traits["skin"]}
+                            </div>
+                            <div class="trait-detail">
+                                <strong>Legs:</strong> ${monster.traits["legs"]}
+                            </div>
+                            <div class="trait-detail">
+                                <strong>Special Power:</strong> ${monster.traits["power"]}
+                            </div>
+                        </div>
+                    `;
+                    
+                    galleryContainer.appendChild(monsterCard);
+                });
+            }
+
+            playBtn.addEventListener('click', () => {
+                homeScreen.classList.remove('active');
+                builderScreen.classList.add('active');
+            });
+
+            viewGalleryBtn.addEventListener('click', () => {
+                homeScreen.classList.remove('active');
+                galleryScreen.classList.add('active');
+                populateGallery();
+            });
+
+            backToHomeBtn.addEventListener('click', () => {
+                builderScreen.classList.remove('active');
+                homeScreen.classList.add('active');
+            });
+
+            doneBtn.addEventListener('click', () => {
+                if (monsterBuilder.shapes.length === 0) {
+                    showStatus("Please add at least one shape to your monster before continuing!", "error", "trait-status");
+                    return;
+                }
+                
+                loadingIndicator.style.display = 'flex';
+                doneBtn.disabled = true;
+                
+                setTimeout(() => {
+                    monsterBuilder.redraw(true);
+                    
+                    const monsterImage = document.getElementById('monsterCanvas').toDataURL();
+                    
+                    monsterBuilder.redraw(false);
+                    
+                    builderScreen.classList.remove('active');
+                    traitScreen.classList.add('active');
+
+                    const preview = document.createElement('img');
+                    preview.src = monsterImage;
+                    preview.style.maxWidth = '400px';
+                    preview.style.height = 'auto';
+                    preview.style.marginBottom = '20px';
+                    preview.style.borderRadius = '10px';
+                    preview.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+
+                    const previewContainer = document.getElementById('monsterPreview');
+                    previewContainer.innerHTML = '';
+                    previewContainer.appendChild(preview);
+                    
+                    // Populate trait options when entering trait screen
+                    populateTraitOptions();
+                    
+                    // Hide loading indicator and re-enable button
+                    loadingIndicator.style.display = 'none';
+                    doneBtn.disabled = false;
+                }, 10);
+            });
+
+            backToBuilderBtn.addEventListener('click', () => {
+                traitScreen.classList.remove('active');
+                builderScreen.classList.add('active');
+            });
+
+            saveCreatureBtn.addEventListener('click', () => {
+                // Check if traits are selected for all categories
+                const selectedCount = Object.values(monsterBuilder.selectedTraits).filter(t => t !== null).length;
+                
+                if (selectedCount < 4) {
+                    showStatus("Please select traits for all 4 categories before saving!", "error", "trait-status");
+                    return;
+                }
+                
+                // Capture the monster image without selection outline
+                monsterBuilder.redraw(true);
+                const monsterImage = document.getElementById('monsterCanvas').toDataURL();
+                monsterBuilder.redraw(false);
+                
+                // Save monster data
+                const monsterData = {
+                    image: monsterImage,
+                    traits: {...monsterBuilder.selectedTraits},
+                    date: new Date().toISOString()
+                };
+                
+                savedMonsters.push(monsterData);
+                localStorage.setItem('savedMonsters', JSON.stringify(savedMonsters));
+                
+                showStatus("Your monster has been saved to the gallery!", "success", "trait-status");
+                
+                // Reset for next monster and redirect to gallery
+                setTimeout(() => {
+                    monsterBuilder.shapes = [];
+                    monsterBuilder.selectedShape = null;
+                    monsterBuilder.redraw();
+                    monsterBuilder.updateSelectionInfo();
+                    document.querySelectorAll('.trait-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    document.querySelectorAll('.trait-fact').forEach(fact => {
+                        fact.classList.remove('show');
+                    });
+                    monsterBuilder.selectedTraits = {
+                        "head-face": null,
+                        "skin": null,
+                        "legs": null,
+                        "power": null
+                    };
+                    
+                    traitScreen.classList.remove('active');
+                    galleryScreen.classList.add('active');
+                    populateGallery();
+                }, 2000); 
+            });
+
+            backToHomeFromGalleryBtn.addEventListener('click', () => {
+                galleryScreen.classList.remove('active');
+                homeScreen.classList.add('active');
+            });
+
+            newMonsterFromGalleryBtn.addEventListener('click', () => {
+                galleryScreen.classList.remove('active');
+                builderScreen.classList.add('active');
+            });
+        });
+    </script>
+    <div class="loading-indicator" id="loading-indicator">
+        <div class="loading-spinner"></div>
+        <p>Processing your monster...</p>
+    </div>
+
+</body>
+</html>
